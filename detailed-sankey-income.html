@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>苹果公司2024财年详细损益表 - Sankey可视化</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://unpkg.com/d3-sankey@0.12.3/dist/d3-sankey.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            color: #1d1d1f;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header .subtitle {
+            font-size: 1.3rem;
+            color: #86868b;
+            margin-bottom: 20px;
+        }
+
+        .fiscal-info {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .info-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        #detailed-sankey {
+            width: 100%;
+            height: 900px;
+            margin: 20px 0;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            background: #fafafa;
+        }
+
+        .node rect {
+            cursor: move;
+            fill-opacity: .9;
+            shape-rendering: crispEdges;
+            stroke: #fff;
+            stroke-width: 1px;
+        }
+
+        .node text {
+            pointer-events: none;
+            text-shadow: 0 1px 0 #fff;
+            font-size: 11px;
+            font-weight: 600;
+            fill: #333;
+        }
+
+        .node .value-text {
+            font-size: 9px;
+            fill: #666;
+            font-weight: 500;
+        }
+
+        .link {
+            fill: none;
+            stroke-opacity: .3;
+            transition: stroke-opacity 0.3s;
+        }
+
+        .link:hover {
+            stroke-opacity: .7;
+        }
+
+        .tooltip {
+            position: absolute;
+            text-align: left;
+            padding: 15px;
+            font-size: 12px;
+            background: rgba(0,0,0,0.9);
+            color: white;
+            border-radius: 8px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            max-width: 250px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .business-segments {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .segment-card {
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid;
+            text-align: center;
+        }
+
+        .segment-card.iphone { border-left-color: #ff6b6b; }
+        .segment-card.mac { border-left-color: #4ecdc4; }
+        .segment-card.ipad { border-left-color: #45b7d1; }
+        .segment-card.wearables { border-left-color: #96ceb4; }
+        .segment-card.services { border-left-color: #feca57; }
+
+        .segment-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1d1d1f;
+            margin-bottom: 5px;
+        }
+
+        .segment-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 3px;
+        }
+
+        .segment-change {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 10px;
+        }
+
+        .segment-change.positive {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .segment-change.negative {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .key-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .metric-card {
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            text-align: center;
+            border-top: 4px solid #007aff;
+        }
+
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1d1d1f;
+            margin-bottom: 8px;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .metric-note {
+            font-size: 0.75rem;
+            color: #999;
+        }
+
+        .insights-panel {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+        }
+
+        .insights-panel h3 {
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .insight-item {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #00ff88;
+        }
+
+        .insight-item h4 {
+            margin-bottom: 8px;
+            font-size: 1rem;
+            color: #00ff88;
+        }
+
+        .insight-item p {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Apple Inc. 2024财年损益表</h1>
+            <p class="subtitle">详细业务分解与价值流动分析</p>
+            <div class="fiscal-info">
+                <div class="info-badge">FY2024 (截至2024年9月28日)</div>
+                <div class="info-badge">总收入: $391.04B</div>
+                <div class="info-badge">净利润: $93.74B</div>
+                <div class="info-badge">净利润率: 24.0%</div>
+            </div>
+        </div>
+
+        <!-- 业务分部概览 -->
+        <div class="business-segments">
+            <div class="segment-card iphone">
+                <div class="segment-value">$201.18B</div>
+                <div class="segment-label">iPhone</div>
+                <div class="segment-change negative">-0.3%</div>
+            </div>
+            <div class="segment-card services">
+                <div class="segment-value">$94.67B</div>
+                <div class="segment-label">服务业务</div>
+                <div class="segment-change positive">+11.1%</div>
+            </div>
+            <div class="segment-card mac">
+                <div class="segment-value">$29.98B</div>
+                <div class="segment-label">Mac</div>
+                <div class="segment-change negative">-1.7%</div>
+            </div>
+            <div class="segment-card ipad">
+                <div class="segment-value">$26.69B</div>
+                <div class="segment-label">iPad</div>
+                <div class="segment-change negative">-7.0%</div>
+            </div>
+            <div class="segment-card wearables">
+                <div class="segment-value">$38.52B</div>
+                <div class="segment-label">可穿戴设备</div>
+                <div class="segment-change positive">+1.0%</div>
+            </div>
+        </div>
+
+        <div id="detailed-sankey"></div>
+        
+        <div class="tooltip"></div>
+
+        <!-- 关键财务指标 -->
+        <div class="key-metrics">
+            <div class="metric-card">
+                <div class="metric-value">46.2%</div>
+                <div class="metric-label">毛利率</div>
+                <div class="metric-note">同比+0.8pp</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value">30.6%</div>
+                <div class="metric-label">营业利润率</div>
+                <div class="metric-note">同比-0.5pp</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value">7.8%</div>
+                <div class="metric-label">研发费用率</div>
+                <div class="metric-note">$30.48B投入</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value">6.1%</div>
+                <div class="metric-label">销售费用率</div>
+                <div class="metric-note">费用控制良好</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value">21.7%</div>
+                <div class="metric-label">有效税率</div>
+                <div class="metric-note">税务优化</div>
+            </div>
+        </div>
+
+        <!-- 深度洞察 -->
+        <div class="insights-panel">
+            <h3>财务表现深度洞察</h3>
+            <div class="insights-grid">
+                <div class="insight-item">
+                    <h4>收入结构优化</h4>
+                    <p>服务业务收入增长11.1%至$94.67B，占总收入24.2%，高毛利服务业务成为重要增长引擎，提升整体盈利能力。</p>
+                </div>
+                <div class="insight-item">
+                    <h4>产品线表现分化</h4>
+                    <p>iPhone收入略降0.3%，但仍占总收入51.4%；Mac和iPad面临挑战，可穿戴设备保持增长，产品组合需要持续创新。</p>
+                </div>
+                <div class="insight-item">
+                    <h4>成本控制卓越</h4>
+                    <p>毛利率提升至46.2%，显示供应链管理和产品定价策略的成功，为公司提供了强大的盈利基础。</p>
+                </div>
+                <div class="insight-item">
+                    <h4>研发投入持续</h4>
+                    <p>研发费用$30.48B，占收入7.8%，体现了苹果对创新的持续承诺，为未来产品竞争力奠定基础。</p>
+                </div>
+                <div class="insight-item">
+                    <h4>运营效率提升</h4>
+                    <p>营业利润率30.6%保持高位，销售费用率控制在6.1%，展现了成熟企业的运营管理能力。</p>
+                </div>
+                <div class="insight-item">
+                    <h4>税务管理优化</h4>
+                    <p>有效税率21.7%，通过合理的税务规划和全球业务布局，实现了税负的有效管理。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 苹果公司2024财年详细损益表数据
+        const detailedIncomeData = {
+            nodes: [
+                // 收入来源 - 产品线细分
+                { id: "iPhone", value: 201.18, category: "product", level: 0 },
+                { id: "Mac", value: 29.98, category: "product", level: 0 },
+                { id: "iPad", value: 26.69, category: "product", level: 0 },
+                { id: "可穿戴设备", value: 38.52, category: "product", level: 0 },
+                { id: "服务业务", value: 94.67, category: "service", level: 0 },
+                
+                // 汇总收入
+                { id: "产品收入", value: 296.37, category: "revenue", level: 1 },
+                { id: "服务收入", value: 94.67, category: "revenue", level: 1 },
+                { id: "总收入", value: 391.04, category: "revenue", level: 2 },
+                
+                // 成本分解
+                { id: "产品成本", value: 189.49, category: "cost", level: 3 },
+                { id: "服务成本", value: 20.87, category: "cost", level: 3 },
+                { id: "毛利润", value: 180.68, category: "profit", level: 4 },
+                
+                // 营业费用详细分解
+                { id: "研发费用", value: 30.48, category: "rd", level: 5 },
+                { id: "销售费用", value: 15.23, category: "sales", level: 5 },
+                { id: "管理费用", value: 8.64, category: "admin", level: 5 },
+                { id: "营业利润", value: 119.44, category: "profit", level: 6 },
+                
+                // 其他损益
+                { id: "利息收入", value: 3.45, category: "other", level: 7 },
+                { id: "其他收入", value: 0.27, category: "other", level: 7 },
+                { id: "利息费用", value: -3.01, category: "other", level: 7 },
+                { id: "税前利润", value: 119.71, category: "profit", level: 8 },
+                
+                // 税费和最终利润
+                { id: "所得税费用", value: 25.97, category: "tax", level: 9 },
+                { id: "净利润", value: 93.74, category: "final", level: 10 }
+            ],
+            
+            links: [
+                // 产品线汇总
+                { source: "iPhone", target: "产品收入", value: 201.18 },
+                { source: "Mac", target: "产品收入", value: 29.98 },
+                { source: "iPad", target: "产品收入", value: 26.69 },
+                { source: "可穿戴设备", target: "产品收入", value: 38.52 },
+                { source: "服务业务", target: "服务收入", value: 94.67 },
+                
+                // 总收入汇总
+                { source: "产品收入", target: "总收入", value: 296.37 },
+                { source: "服务收入", target: "总收入", value: 94.67 },
+                
+                // 成本分配
+                { source: "总收入", target: "产品成本", value: 189.49 },
+                { source: "总收入", target: "服务成本", value: 20.87 },
+                { source: "总收入", target: "毛利润", value: 180.68 },
+                
+                // 营业费用分配
+                { source: "毛利润", target: "研发费用", value: 30.48 },
+                { source: "毛利润", target: "销售费用", value: 15.23 },
+                { source: "毛利润", target: "管理费用", value: 8.64 },
+                { source: "毛利润", target: "营业利润", value: 119.44 },
+                
+                // 其他损益
+                { source: "利息收入", target: "税前利润", value: 3.45 },
+                { source: "其他收入", target: "税前利润", value: 0.27 },
+                { source: "营业利润", target: "税前利润", value: 119.44 },
+                { source: "税前利润", target: "利息费用", value: 3.01 },
+                
+                // 最终利润
+                { source: "税前利润", target: "所得税费用", value: 25.97 },
+                { source: "税前利润", target: "净利润", value: 93.74 }
+            ]
+        };
+
+        // 颜色映射
+        const colorScheme = {
+            product: "#ff6b6b",
+            service: "#4ecdc4",
+            revenue: "#45b7d1", 
+            cost: "#f39c12",
+            profit: "#2ecc71",
+            rd: "#9b59b6",
+            sales: "#e74c3c",
+            admin: "#34495e",
+            other: "#f1c40f",
+            tax: "#e67e22",
+            final: "#1abc9c"
+        };
+
+        function createDetailedSankey() {
+            const margin = { top: 30, right: 30, bottom: 30, left: 30 };
+            const width = 1540 - margin.left - margin.right;
+            const height = 900 - margin.top - margin.bottom;
+
+            // 清除现有内容
+            d3.select("#detailed-sankey").selectAll("*").remove();
+
+            const svg = d3.select("#detailed-sankey")
+                .append("svg")
+                .attr("width", width + margin.left + margin.right)
+                .attr("height", height + margin.top + margin.bottom);
+
+            const g = svg.append("g")
+                .attr("transform", `translate(${margin.left},${margin.top})`);
+
+            // 创建Sankey布局
+            const sankey = d3.sankey()
+                .nodeWidth(18)
+                .nodePadding(15)
+                .extent([[1, 1], [width - 1, height - 6]]);
+
+            // 处理数据
+            const graph = sankey({
+                nodes: detailedIncomeData.nodes.map(d => ({ ...d })),
+                links: detailedIncomeData.links.map(d => ({ ...d }))
+            });
+
+            // 创建tooltip
+            const tooltip = d3.select(".tooltip");
+
+            // 绘制链接
+            const link = g.append("g")
+                .selectAll(".link")
+                .data(graph.links)
+                .enter().append("path")
+                .attr("class", "link")
+                .attr("d", d3.sankeyLinkHorizontal())
+                .attr("stroke", d => {
+                    const sourceCategory = d.source.category;
+                    return colorScheme[sourceCategory] || "#bbb";
+                })
+                .attr("stroke-width", d => Math.max(1, d.width))
+                .on("mouseover", function(event, d) {
+                    d3.select(this).attr("stroke-opacity", 0.8);
+                    tooltip.transition()
+                        .duration(200)
+                        .style("opacity", .9);
+                    
+                    const percentage = (d.value / 391.04 * 100).toFixed(1);
+                    const margin = d.target.id === "净利润" ? 
+                        (d.value / 93.74 * 100).toFixed(1) : 
+                        (d.value / d.target.value * 100).toFixed(1);
+                    
+                    tooltip.html(`
+                        <div style="font-weight: bold; margin-bottom: 8px;">
+                            ${d.source.id} → ${d.target.id}
+                        </div>
+                        <div>金额: <span style="color: #4ecdc4;">$${d.value.toFixed(1)}B</span></div>
+                        <div>占总收入: <span style="color: #45b7d1;">${percentage}%</span></div>
+                        <div>占目标项: <span style="color: #2ecc71;">${margin}%</span></div>
+                    `)
+                        .style("left", (event.pageX + 15) + "px")
+                        .style("top", (event.pageY - 28) + "px");
+                })
+                .on("mouseout", function(d) {
+                    d3.select(this).attr("stroke-opacity", 0.3);
+                    tooltip.transition()
+                        .duration(500)
+                        .style("opacity", 0);
+                });
+
+            // 绘制节点
+            const node = g.append("g")
+                .selectAll(".node")
+                .data(graph.nodes)
+                .enter().append("g")
+                .attr("class", "node")
+                .attr("transform", d => `translate(${d.x0},${d.y0})`);
+
+            node.append("rect")
+                .attr("height", d => d.y1 - d.y0)
+                .attr("width", sankey.nodeWidth())
+                .attr("fill", d => colorScheme[d.category] || "#bbb")
+                .attr("stroke", "#fff")
+                .attr("stroke-width", 1)
+                .on("mouseover", function(event, d) {
+                    tooltip.transition()
+                        .duration(200)
+                        .style("opacity", .9);
+                    
+                    const percentage = (d.value / 391.04 * 100).toFixed(1);
+                    let changeInfo = "";
+                    
+                    // 添加同比变化信息
+                    const changeData = {
+                        "iPhone": -0.3,
+                        "服务业务": 11.1,
+                        "Mac": -1.7,
+                        "iPad": -7.0,
+                        "可穿戴设备": 1.0
+                    };
+                    
+                    if (changeData[d.id]) {
+                        const change = changeData[d.id];
+                        const changeColor = change > 0 ? "#2ecc71" : "#e74c3c";
+                        changeInfo = `<div>同比变化: <span style="color: ${changeColor};">${change > 0 ? '+' : ''}${change}%</span></div>`;
+                    }
+                    
+                    tooltip.html(`
+                        <div style="font-weight: bold; margin-bottom: 8px;">
+                            ${d.id}
+                        </div>
+                        <div>金额: <span style="color: #4ecdc4;">$${d.value.toFixed(1)}B</span></div>
+                        <div>占总收入: <span style="color: #45b7d1;">${percentage}%</span></div>
+                        ${changeInfo}
+                    `)
+                        .style("left", (event.pageX + 15) + "px")
+                        .style("top", (event.pageY - 28) + "px");
+                })
+                .on("mouseout", function(d) {
+                    tooltip.transition()
+                        .duration(500)
+                        .style("opacity", 0);
+                });
+
+            // 添加节点标签
+            node.append("text")
+                .attr("x", -6)
+                .attr("y", d => (d.y1 - d.y0) / 2)
+                .attr("dy", "0.35em")
+                .attr("text-anchor", "end")
+                .text(d => d.id)
+                .filter(d => d.x0 < width / 2)
+                .attr("x", 6 + sankey.nodeWidth())
+                .attr("text-anchor", "start");
+
+            // 添加数值标签
+            node.append("text")
+                .attr("class", "value-text")
+                .attr("x", d => d.x0 < width / 2 ? 6 + sankey.nodeWidth() : -6)
+                .attr("y", d => (d.y1 - d.y0) / 2 + 12)
+                .attr("dy", "0.35em")
+                .attr("text-anchor", d => d.x0 < width / 2 ? "start" : "end")
+                .text(d => `$${d.value.toFixed(1)}B`);
+
+            // 添加百分比标签（对于主要项目）
+            node.filter(d => ["iPhone", "服务业务", "Mac", "iPad", "可穿戴设备"].includes(d.id))
+                .append("text")
+                .attr("class", "value-text")
+                .attr("x", d => d.x0 < width / 2 ? 6 + sankey.nodeWidth() : -6)
+                .attr("y", d => (d.y1 - d.y0) / 2 + 22)
+                .attr("dy", "0.35em")
+                .attr("text-anchor", d => d.x0 < width / 2 ? "start" : "end")
+                .text(d => `${(d.value / 391.04 * 100).toFixed(1)}%`);
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            createDetailedSankey();
+        });
+
+        // 响应式处理
+        window.addEventListener('resize', function() {
+            setTimeout(createDetailedSankey, 100);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>苹果公司2024财年财务数据可视化看板</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- 页面标题 -->
+        <header class="dashboard-header">
+            <h1>苹果公司2024财年财务数据可视化看板</h1>
+            <p class="subtitle">价值转化漏斗分析 - 从营收到股东回报的全链条透视</p>
+        </header>
+
+        <!-- 执行摘要与核心指标仪表盘 -->
+        <section class="executive-summary">
+            <h2>执行摘要与核心指标</h2>
+            <div class="kpi-cards">
+                <div class="kpi-card revenue">
+                    <div class="kpi-value">$391.04B</div>
+                    <div class="kpi-label">总收入</div>
+                    <div class="kpi-change positive">↑2.0%</div>
+                </div>
+                <div class="kpi-card profit">
+                    <div class="kpi-value">$93.74B</div>
+                    <div class="kpi-label">净利润</div>
+                    <div class="kpi-change negative">↓3.4%</div>
+                </div>
+                <div class="kpi-card cashflow">
+                    <div class="kpi-value">$118.25B</div>
+                    <div class="kpi-label">经营现金流</div>
+                    <div class="kpi-change positive">↑7.0%</div>
+                </div>
+                <div class="kpi-card roe">
+                    <div class="kpi-value">157.4%</div>
+                    <div class="kpi-label">ROE (近似)</div>
+                    <div class="kpi-change positive">超高水平</div>
+                </div>
+                <div class="kpi-card returns">
+                    <div class="kpi-value">$110.18B</div>
+                    <div class="kpi-label">股东回报总额</div>
+                    <div class="kpi-change positive">↑显著</div>
+                </div>
+            </div>
+            <div class="summary-text">
+                <div class="highlight-box">
+                    <h3>整体表现</h3>
+                    <p>收入稳健增长，盈利质量（现金流）显著提升，通过巨额回购高效回报股东。</p>
+                </div>
+                <div class="insights">
+                    <div class="insight positive">
+                        <span class="icon">✓</span>
+                        <span>服务业务增长强劲，收入结构持续优化</span>
+                    </div>
+                    <div class="insight positive">
+                        <span class="icon">✓</span>
+                        <span>经营现金流超越净利润，盈利质量卓越</span>
+                    </div>
+                    <div class="insight positive">
+                        <span class="icon">✓</span>
+                        <span>股东回报力度空前，资本配置高效</span>
+                    </div>
+                    <div class="insight neutral">
+                        <span class="icon">!</span>
+                        <span>净利润率受税务影响小幅下滑</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 价值转化漏斗图 -->
+        <section class="value-funnel">
+            <h2>价值转化漏斗 - 从营收到净利润</h2>
+            <div class="chart-container">
+                <canvas id="valueFunnelChart"></canvas>
+            </div>
+            <div class="funnel-metrics">
+                <div class="metric">
+                    <span class="label">毛利率</span>
+                    <span class="value">46.2%</span>
+                    <span class="change positive">↑0.8pp</span>
+                </div>
+                <div class="metric">
+                    <span class="label">营业利润率</span>
+                    <span class="value">30.6%</span>
+                    <span class="change negative">↓0.5pp</span>
+                </div>
+                <div class="metric">
+                    <span class="label">净利润率</span>
+                    <span class="value">24.0%</span>
+                    <span class="change negative">↓1.3pp</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 现金流与利润质量对比图 -->
+        <section class="cashflow-quality">
+            <h2>现金流与利润质量分析</h2>
+            <div class="chart-container">
+                <canvas id="cashflowQualityChart"></canvas>
+            </div>
+            <div class="quality-insights">
+                <div class="insight-card">
+                    <h4>盈利质量卓越</h4>
+                    <p>经营现金流 ($118.25B) 超越净利润 ($93.74B)，现金转化率达30.2%</p>
+                </div>
+                <div class="insight-card">
+                    <h4>现金流增长强劲</h4>
+                    <p>经营现金流同比增长7.0%，显示业务运营效率持续提升</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 业务结构与发展动能分析 -->
+        <section class="business-structure">
+            <h2>业务结构与发展动能</h2>
+            <div class="chart-container">
+                <canvas id="businessStructureChart"></canvas>
+            </div>
+            <div class="structure-insights">
+                <div class="insight-card">
+                    <h4>服务业务驱动增长</h4>
+                    <p>服务收入占比持续提升，成为重要增长引擎</p>
+                </div>
+                <div class="insight-card">
+                    <h4>收入结构优化</h4>
+                    <p>高毛利服务业务比重增加，提升整体盈利能力</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 资本回报与分配全景图 -->
+        <section class="capital-allocation">
+            <h2>资本回报与分配全景</h2>
+            <div class="chart-container">
+                <canvas id="capitalAllocationChart"></canvas>
+            </div>
+            <div class="allocation-metrics">
+                <div class="metric-card buyback">
+                    <div class="metric-value">$94.95B</div>
+                    <div class="metric-label">股票回购</div>
+                    <div class="metric-note">占净利润101.3%</div>
+                </div>
+                <div class="metric-card dividend">
+                    <div class="metric-value">$15.23B</div>
+                    <div class="metric-label">现金分红</div>
+                    <div class="metric-note">占净利润16.2%</div>
+                </div>
+                <div class="metric-card capex">
+                    <div class="metric-value">$9.45B</div>
+                    <div class="metric-label">资本支出</div>
+                    <div class="metric-note">占收入2.4%</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ROE分解分析 -->
+        <section class="roe-analysis">
+            <h2>ROE分解分析 (DuPont)</h2>
+            <div class="chart-container">
+                <canvas id="roeAnalysisChart"></canvas>
+            </div>
+            <div class="roe-components">
+                <div class="component">
+                    <div class="component-name">净利润率</div>
+                    <div class="component-value">24.0%</div>
+                    <div class="component-impact high">高影响</div>
+                </div>
+                <div class="component">
+                    <div class="component-name">资产周转率</div>
+                    <div class="component-value">1.1x</div>
+                    <div class="component-impact medium">中影响</div>
+                </div>
+                <div class="component">
+                    <div class="component-name">权益乘数</div>
+                    <div class="component-value">6.0x</div>
+                    <div class="component-impact high">高影响</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 页脚 -->
+        <footer class="dashboard-footer">
+            <p>数据来源：苹果公司2024财年年报 | 分析框架：价值转化漏斗模型</p>
+        </footer>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
